@@ -100,3 +100,9 @@ test('cannot list sessions of a student outside your scope', async () => {
 test('coach must name the student', async () => {
   expectError(await call('list_sessions', 'C01', 'coach', { status: 'upcoming' }), 'needs_clarification');
 });
+
+test('a booking inside the winter break is returned with a caveat, not as a plain fact', async () => {
+  const { sessions } = expectOk(await call('list_sessions', 'P015', 'parent', { student_id: 'ST015', status: 'upcoming' }));
+  assert.equal(sessions[0].session_id, 'S068');
+  assert.match(sessions[0].note, /winter break/);
+});

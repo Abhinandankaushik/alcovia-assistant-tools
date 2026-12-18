@@ -1,3 +1,4 @@
+import { inWinterBreak } from './policy.js';
 import { displayStatus } from './sessions.js';
 import { toIST } from './time.js';
 
@@ -43,7 +44,7 @@ export function roadmapView(roadmap, conflicts = new Map()) {
 }
 
 export function sessionView(session, now) {
-  return {
+  const view = {
     session_id: session.session_id,
     student_id: session.student_id,
     type: session.type,
@@ -53,6 +54,10 @@ export function sessionView(session, now) {
     status: displayStatus(session, now),
     summary: session.summary_for_family,
   };
+  if (view.status === 'scheduled' && inWinterBreak(session.start)) {
+    view.note = 'This falls in the 30 Dec to 3 Jan winter break, when no sessions run. Confirm with the coach before relying on it.';
+  }
+  return view;
 }
 
 export function progressView(entry) {
