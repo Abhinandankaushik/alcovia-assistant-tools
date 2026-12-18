@@ -42,8 +42,8 @@ src/
 
 ## Decisions
 
-- **Access rules live in one place** (`src/access.js`): a teen can act for themselves, a parent for linked children (both files must agree), a coach for assigned students. Every tool goes through it.
-- **Responses are built from allowlists** (`src/views.js`), so new fields in the data can't leak by accident.
+- **Access rules live in one place** (`src/policies/access.policy.js`): a teen can act for themselves, a parent for linked children (both files must agree), a coach for assigned students. Every tool goes through it.
+- **Responses are built from allowlists** (`src/views/`), so new fields in the data can't leak by accident.
 - **Unknown caller, wrong role for an id, or a made-up role → `forbidden`.** Missing fields → `invalid_request`. Identity comes only from the top level; extra args are rejected.
 - **Other people's students → `forbidden`; ids that don't exist → `not_found`.**
 - **`student_id` can be left out** when the caller has exactly one student. With several (P004, coaches) the tool returns `needs_clarification` with the options.
