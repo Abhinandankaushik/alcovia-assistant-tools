@@ -1,7 +1,7 @@
 import Ajv from 'ajv';
-import { assertRoleAllowed, resolveCaller } from './access.js';
-import { invalidRequest, notFound, toErrorResponse, ToolError } from './errors.js';
-import { normalizeId } from './dataset.js';
+import { assertRoleAllowed, resolveCaller } from './policies/access.policy.js';
+import { invalidRequest, notFound, toErrorResponse, ToolError } from './utils/errors.js';
+import { normalizeId } from './utils/text.js';
 import { tools } from './tools/index.js';
 
 const ajv = new Ajv({ allErrors: false, strict: true });

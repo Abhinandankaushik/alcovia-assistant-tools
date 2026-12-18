@@ -1,26 +1,13 @@
-import { forbidden, invalidRequest, needsClarification, notFound } from './errors.js';
-import { normalizeId } from './dataset.js';
+import { childrenOf, findPerson, findStudent, studentsCoachedBy } from '../models/student.model.js';
+import { forbidden, invalidRequest, needsClarification, notFound } from '../utils/errors.js';
+import { normalizeId } from '../utils/text.js';
 
 export const ROLES = ['teen', 'parent', 'coach'];
 
 function linkedStudentIds(data, role, callerId) {
   if (role === 'teen') return [callerId];
-  if (role === 'parent') {
-    const parent = data.parentsById.get(callerId);
-    return data.students
-      .filter((s) => s.parent_ids.includes(callerId) && parent.student_ids.includes(s.student_id))
-      .map((s) => s.student_id);
-  }
-  const coach = data.coachesById.get(callerId);
-  return data.students
-    .filter((s) => s.coach_id === callerId && coach.student_ids.includes(s.student_id))
-    .map((s) => s.student_id);
-}
-
-function findPerson(data, role, callerId) {
-  if (role === 'teen') return data.studentsById.get(callerId);
-  if (role === 'parent') return data.parentsById.get(callerId);
-  return data.coachesById.get(callerId);
+  const students = role === 'parent' ? childrenOf(data, callerId) : studentsCoachedBy(data, callerId);
+  return students.map((s) => s.student_id);
 }
 
 export function resolveCaller(data, body) {
@@ -46,7 +33,7 @@ export function assertRoleAllowed(tool, caller) {
 }
 
 export function requireStudentAccess(data, caller, studentId) {
-  const student = data.studentsById.get(studentId);
+  const student = findStudent(data, studentId);
   if (!student) {
     throw notFound(`No student with id ${studentId}. Use list_students to see the students this caller can act for.`);
   }
@@ -61,12 +48,12 @@ export function requireStudentAccess(data, caller, studentId) {
 
 export function resolveStudent(data, caller, studentId) {
   if (studentId) return requireStudentAccess(data, caller, studentId);
-  if (caller.studentIds.length === 1) return data.studentsById.get(caller.studentIds[0]);
+  if (caller.studentIds.length === 1) return findStudent(data, caller.studentIds[0]);
   if (caller.studentIds.length === 0) {
     throw forbidden(`Caller ${caller.id} is not linked to any student.`);
   }
   const options = caller.studentIds
-    .map((id) => `${data.studentsById.get(id).name} (${id})`)
+    .map((id) => `${findStudent(data, id).name} (${id})`)
     .join(', ');
   throw needsClarification(
     `student_id is required because this caller can act for more than one student: ${options}. ` +

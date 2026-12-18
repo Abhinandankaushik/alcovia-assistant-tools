@@ -1,19 +1,25 @@
-import { escalateToCoach } from './escalateToCoach.js';
-import { getProgress } from './getProgress.js';
-import { getRoadmap } from './getRoadmap.js';
-import { listSessions } from './listSessions.js';
-import { listStudents } from './listStudents.js';
-import { logFeedback } from './logFeedback.js';
-import { rescheduleSession } from './rescheduleSession.js';
-import { searchFaqs } from './searchFaqs.js';
+import { escalateToCoachTool } from './escalateToCoach.tool.js';
+import { getProgressTool } from './getProgress.tool.js';
+import { getRoadmapTool } from './getRoadmap.tool.js';
+import { listSessionsTool } from './listSessions.tool.js';
+import { listStudentsTool } from './listStudents.tool.js';
+import { logFeedbackTool } from './logFeedback.tool.js';
+import { rescheduleSessionTool } from './rescheduleSession.tool.js';
+import { searchFaqsTool } from './searchFaqs.tool.js';
 
 export const tools = [
-  listStudents,
-  getRoadmap,
-  listSessions,
-  getProgress,
-  searchFaqs,
-  rescheduleSession,
-  escalateToCoach,
-  logFeedback,
+  listStudentsTool,
+  getRoadmapTool,
+  listSessionsTool,
+  getProgressTool,
+  searchFaqsTool,
+  rescheduleSessionTool,
+  escalateToCoachTool,
+  logFeedbackTool,
 ];
+
+const toolsByName = new Map(tools.map((tool) => [tool.name, tool]));
+
+export function findTool(name) {
+  return toolsByName.get(name);
+}

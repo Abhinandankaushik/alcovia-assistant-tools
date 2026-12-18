@@ -1,9 +1,7 @@
-import { resolveStudent } from '../access.js';
-import { hasStarted, isUpcoming, sessionsOf } from '../sessions.js';
-import { sessionView } from '../views.js';
+import { listSessions } from '../controllers/session.controller.js';
 import { studentIdArg } from './args.js';
 
-export const listSessions = {
+export const listSessionsTool = {
   name: 'list_sessions',
   roles: ['teen', 'parent', 'coach'],
   description:
@@ -26,11 +24,5 @@ export const listSessions = {
     },
     additionalProperties: false,
   },
-  handler({ data, caller }, args) {
-    const student = resolveStudent(data, caller, args.student_id);
-    let sessions = sessionsOf(data, student.student_id);
-    if (args.status === 'upcoming') sessions = sessions.filter((s) => isUpcoming(s, data.now));
-    if (args.status === 'past') sessions = sessions.filter((s) => hasStarted(s, data.now));
-    return { sessions: sessions.map((s) => sessionView(s, data.now)) };
-  },
+  handler: listSessions,
 };

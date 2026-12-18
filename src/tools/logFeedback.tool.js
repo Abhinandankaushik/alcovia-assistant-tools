@@ -1,8 +1,7 @@
-import { resolveStudent } from '../access.js';
-import { invalidRequest } from '../errors.js';
+import { logFeedback } from '../controllers/support.controller.js';
 import { studentIdArg } from './args.js';
 
-export const logFeedback = {
+export const logFeedbackTool = {
   name: 'log_feedback',
   roles: ['teen', 'parent', 'coach'],
   description:
@@ -25,12 +24,5 @@ export const logFeedback = {
     required: ['text'],
     additionalProperties: false,
   },
-  handler({ store, data, caller }, args) {
-    const student = resolveStudent(data, caller, args.student_id);
-    const text = args.text.trim();
-    if (!text) throw invalidRequest('text must not be blank.');
-
-    const feedbackId = store.logFeedback(caller, { studentId: student.student_id, text });
-    return { feedback: { feedback_id: feedbackId, student_id: student.student_id } };
-  },
+  handler: logFeedback,
 };

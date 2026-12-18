@@ -1,4 +1,4 @@
-import { normalizeText } from './dataset.js';
+import { normalizeText } from '../utils/text.js';
 
 const STOPWORDS = new Set(
   (
@@ -22,10 +22,15 @@ const SYNONYMS = {
   install: 'download',
   reach: 'contact', message: 'contact',
   stop: 'pause', freeze: 'pause',
-  report: 'report', reports: 'report',
   privacy: 'protected', safe: 'protected', secure: 'protected',
   missed: 'misses', miss: 'misses', skip: 'misses', absent: 'misses',
 };
+
+const ANSWER_WEIGHT = 0.7;
+const UNKNOWN_WORD_WEIGHT = 1;
+const MIN_COVERAGE = 0.5;
+const MIN_QUESTION_COVERAGE = 0.35;
+const MAX_RESULTS = 3;
 
 function stem(word) {
   let w = word;
@@ -47,11 +52,9 @@ export function tokenize(text) {
   return tokens;
 }
 
-const ANSWER_WEIGHT = 0.7;
-const UNKNOWN_WORD_WEIGHT = 1;
-const MIN_COVERAGE = 0.5;
-const MIN_QUESTION_COVERAGE = 0.35;
-const MAX_RESULTS = 3;
+export function visibleFaqs(data, role) {
+  return data.faqs.filter((faq) => faq.audience === 'all' || (role === 'coach' && faq.audience === 'internal'));
+}
 
 function scoreDoc(doc, weights, total) {
   let questionScore = 0;

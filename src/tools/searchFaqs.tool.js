@@ -1,12 +1,6 @@
-import { invalidRequest } from '../errors.js';
-import { searchFaqs as rank } from '../faqSearch.js';
-import { faqView } from '../views.js';
+import { searchFaqs } from '../controllers/faq.controller.js';
 
-function visibleTo(role) {
-  return (faq) => faq.audience === 'all' || (role === 'coach' && faq.audience === 'internal');
-}
-
-export const searchFaqs = {
+export const searchFaqsTool = {
   name: 'search_faqs',
   roles: ['teen', 'parent', 'coach'],
   description:
@@ -29,9 +23,5 @@ export const searchFaqs = {
     required: ['query'],
     additionalProperties: false,
   },
-  handler({ data, caller }, { query }) {
-    if (!query.trim()) throw invalidRequest('query must not be blank.');
-    const results = rank(data.faqs.filter(visibleTo(caller.role)), query);
-    return { results: results.map(faqView) };
-  },
+  handler: searchFaqs,
 };

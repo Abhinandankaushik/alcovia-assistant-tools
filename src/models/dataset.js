@@ -1,24 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { normalizeLogDate } from './time.js';
+import { normalizeLogDate } from '../utils/time.js';
+import { normalizeId, normalizeText } from '../utils/text.js';
 
-const DEFAULT_DATA_DIR = new URL('../data/', import.meta.url);
+const DEFAULT_DATA_DIR = new URL('../../data/', import.meta.url);
 
 function readJson(dir, file) {
   return JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
-}
-
-export function normalizeId(value) {
-  return typeof value === 'string' ? value.trim().toUpperCase() : value;
-}
-
-export function normalizeText(value) {
-  return String(value)
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/['’]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 function cleanName(raw) {

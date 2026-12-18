@@ -1,18 +1,7 @@
-import { resolveStudent } from '../access.js';
-import { invalidRequest, notFound } from '../errors.js';
+import { escalateToCoach } from '../controllers/support.controller.js';
 import { studentIdArg } from './args.js';
 
-const REASON_FORMAT = /^[a-z][a-z0-9_]{1,49}$/;
-
-function normalizeReason(raw) {
-  const reason = raw.trim().toLowerCase().replace(/[\s-]+/g, '_');
-  if (!REASON_FORMAT.test(reason)) {
-    throw invalidRequest('reason must be a short category such as "mentor_change" or "wellbeing_concern".');
-  }
-  return reason;
-}
-
-export const escalateToCoach = {
+export const escalateToCoachTool = {
   name: 'escalate_to_coach',
   roles: ['teen', 'parent'],
   description:
@@ -44,16 +33,5 @@ export const escalateToCoach = {
     required: ['reason', 'summary'],
     additionalProperties: false,
   },
-  handler({ store, data, caller }, args) {
-    const student = resolveStudent(data, caller, args.student_id);
-    const reason = normalizeReason(args.reason);
-    const summary = args.summary.trim();
-    if (!summary) throw invalidRequest('summary must not be blank.');
-
-    const coach = data.coachesById.get(student.coach_id);
-    if (!coach) throw notFound(`${student.name} has no coach assigned, so there is no one to escalate to.`);
-
-    const taskId = store.createTask(caller, { studentId: student.student_id, coachId: coach.coach_id, reason, summary });
-    return { task: { task_id: taskId, student_id: student.student_id, coach_id: coach.coach_id, reason } };
-  },
+  handler: escalateToCoach,
 };

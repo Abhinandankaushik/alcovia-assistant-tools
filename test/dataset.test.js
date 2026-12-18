@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadDataset } from '../src/dataset.js';
-import { normalizeLogDate, parseDateTime, toIST } from '../src/time.js';
+import { loadDataset } from '../src/models/dataset.js';
+import { normalizeLogDate, parseDateTime, toIST } from '../src/utils/time.js';
 
 const data = loadDataset();
 
