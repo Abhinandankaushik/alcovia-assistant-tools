@@ -2,6 +2,8 @@
 
 HTTP tool layer for the Alcovia in-app assistant. Node.js + Express, data loaded from `data/` into memory.
 
+Live: https://alcovia.homeserver16.online (try `GET /tools`; call `POST /reset` before running a test suite).
+
 ## Run
 
 ```bash
