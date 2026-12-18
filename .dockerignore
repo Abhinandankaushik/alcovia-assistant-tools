@@ -1,0 +1,6 @@
+node_modules
+test
+var
+actions_log.jsonl
+.git
+*.md
