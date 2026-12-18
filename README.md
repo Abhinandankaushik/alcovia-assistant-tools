@@ -14,6 +14,20 @@ Docker: `docker build -t alcovia-tools . && docker run -p 3000:3000 alcovia-tool
 `POST /tools/<name>`, `GET /tools` (returns `{ now, timezone, tools: [{ name, description, input_schema }] }`), `POST /reset`.
 Tool responses always use HTTP 200 with the `ok` envelope; only malformed JSON gets a 400.
 
+## Structure (MVC)
+
+```
+src/
+  routes/       POST /tools/:name -> findTool -> authenticate -> authorize -> validateArgs -> callTool
+  middleware/   tool lookup, caller identity, role check, JSON-schema validation of args, error envelope
+  controllers/  one per resource (student, roadmap, session, progress, faq, support); return plain data
+  models/       dataset loading + cleaning, in-memory store + action log, queries per resource
+  views/        allowlisted response shapes; nothing reaches the caller without passing through here
+  policies/     access rules (who can see which student), reschedule and calendar rules
+  tools/        the contract the model reads: name, roles, description, input schema, controller
+  utils/        errors, time zone handling, text normalisation
+```
+
 ## What I found in the data
 
 - **"Now" is 2026-12-21 10:00 IST**, three days ahead of the real date. Using the system clock would make S017, S018, S023 and S008 look upcoming.
