@@ -1,3 +1,6 @@
+import { displayStatus } from './sessions.js';
+import { toIST } from './time.js';
+
 export function studentView(student) {
   return {
     student_id: student.student_id,
@@ -36,5 +39,18 @@ export function roadmapView(roadmap, conflicts = new Map()) {
         milestoneView(m, conflicts.get(m.milestone_id), roadmap.updated_at),
       ),
     })),
+  };
+}
+
+export function sessionView(session, now) {
+  return {
+    session_id: session.session_id,
+    student_id: session.student_id,
+    type: session.type,
+    mentor_name: session.mentor_name,
+    start: toIST(session.start),
+    duration_min: session.duration_min,
+    status: displayStatus(session, now),
+    summary: session.summary_for_family,
   };
 }
