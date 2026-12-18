@@ -6,7 +6,7 @@ HTTP tool layer for the Alcovia in-app assistant. Node.js + Express, data loaded
 
 ```bash
 npm install && npm start        # http://localhost:3000  (PORT to change)
-npm test                        # node:test + supertest, 119 tests
+npm test                        # node:test + supertest, 120 tests
 ```
 
 Docker: `docker build -t alcovia-tools . && docker run -p 3000:3000 alcovia-tools`
@@ -33,7 +33,7 @@ Tool responses always use HTTP 200 with the `ok` envelope; only malformed JSON g
 - **Unknown caller, wrong role for an id, or a made-up role → `forbidden`.** Missing fields → `invalid_request`. Identity comes only from the top level; extra args are rejected.
 - **Other people's students → `forbidden`; ids that don't exist → `not_found`.**
 - **`student_id` can be left out** when the caller has exactly one student. With several (P004, coaches) the tool returns `needs_clarification` with the options.
-- **`upcoming` means scheduled and not yet started**, so cancelled sessions are left out. A past session still marked `scheduled` is shown as `unconfirmed`, not as completed.
+- **`upcoming` means scheduled and not yet started**, so cancelled sessions are left out. A past session still marked `scheduled` is shown as `unconfirmed`, not as completed. S068 comes back with a `note` because it is booked inside the winter break.
 - **The ST002 milestone is returned as `unconfirmed` with a `status_note`.** A done milestone gets this when a newer progress note names it as pending.
 - **FAQs:** only the newest version of a rewritten question is kept. Internal FAQs are visible to coaches only. Search needs real keyword overlap with the question, and returns an empty list rather than a loose match.
 - **Rescheduling, using F017 because it is the newest:**
