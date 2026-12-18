@@ -1,7 +1,11 @@
 import express from 'express';
 import { invalidRequest, notFound, toErrorResponse } from './errors.js';
+import { listTools, runTool } from './runner.js';
+import { createStore } from './store.js';
+import { toIST } from './time.js';
 
-export function createApp() {
+export function createApp(options = {}) {
+  const store = createStore(options);
   const app = express();
   app.use(express.json({ limit: '100kb' }));
 
@@ -10,11 +14,16 @@ export function createApp() {
   });
 
   app.get('/tools', (req, res) => {
-    res.json({ tools: [] });
+    res.json({ now: toIST(store.data.now), timezone: store.data.timezone, tools: listTools() });
   });
 
   app.post('/tools/:name', (req, res) => {
-    res.json(toErrorResponse(notFound(`Unknown tool "${req.params.name}". Call GET /tools for the list.`)));
+    res.json(runTool(store, req.params.name, req.body));
+  });
+
+  app.post('/reset', (req, res) => {
+    store.reset();
+    res.json({ ok: true, data: { reset: true } });
   });
 
   app.use((req, res) => {
@@ -29,5 +38,5 @@ export function createApp() {
     res.status(500).json(toErrorResponse(invalidRequest('Unexpected server error. Do not retry the same call.')));
   });
 
-  return { app };
+  return { app, store };
 }
